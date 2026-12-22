@@ -4,7 +4,7 @@ permissions:
   contents: write
 jobs:
   ipa:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v4
       - run: unzip -o TMusic-iOS-v4.zip
