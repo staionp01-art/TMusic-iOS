@@ -1,0 +1,17 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o TMusic-iOS.zip
+      - run: brew install xcodegen && xcodegen generate
+      - run: xcodebuild -project TMusic.xcodeproj -scheme TMusic -configuration Release -sdk iphoneos -derivedDataPath out CODE_SIGNING_ALLOWED=NO build
+      - run: mkdir Payload && cp -R out/Build/Products/Release-iphoneos/TMusic.app Payload/ && zip -qr TMusic.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: {name: TMusic-IPA, path: TMusic.ipa}
+      - run: gh release create "v${{ github.run_number }}" TMusic.ipa --title "T Music ${{ github.run_number }}"
+        env: {GH_TOKEN: "${{ github.token }}"}
